@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinkedIn — YSPACE Feed Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Exo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- LinkedIn base ---------- */
+  :root{
+    --li-bg:#f4f2ee;
+    --li-card:#ffffff;
+    --li-border:#e0dfdc;
+    --li-text:#000000e6;
+    --li-muted:#00000099;
+    --li-muted-2:#00000066;
+    --li-blue:#0a66c2;
+    --li-blue-dark:#004182;
+    --li-hover:#f3f2ef;
+    --li-green:#057642;
+    /* YSPACE palette */
+    --smart-pink:#F248B5;
+    --dirty-white:#F0F0F3;
+    --not-so-black:#0B0D17;
+    --so-so-blue:#19B2E5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:var(--li-bg);
+    font-family:'Source Sans 3', -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    color:var(--li-text);
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:0;background:transparent;color:inherit;}
+  img{display:block;max-width:100%;}
+
+  /* ---------- Top nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:#fff;
+    border-bottom:1px solid var(--li-border);
+    height:52px;
+  }
+  .nav-inner{
+    max-width:1128px;margin:0 auto;padding:0 24px;height:100%;
+    display:flex;align-items:center;gap:8px;
+  }
+  .li-logo{
+    width:34px;height:34px;border-radius:6px;
+    background:var(--li-blue);
+    color:#fff;font-weight:900;font-size:22px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Sans 3', sans-serif;
+  }
+  .search{
+    position:relative;flex:0 0 280px;
+  }
+  .search input{
+    width:100%;height:34px;border-radius:4px;border:0;
+    background:#edf3f8;padding:0 12px 0 36px;font-size:14px;
+    font-family:inherit;outline:none;
+  }
+  .search svg{
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:var(--li-muted);
+  }
+  .nav-items{
+    display:flex;align-items:center;margin-left:auto;gap:4px;
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:80px;height:52px;color:var(--li-muted);font-size:12px;
+    padding:0 8px;border-bottom:2px solid transparent;
+    transition:color .1s;
+  }
+  .nav-item:hover{color:var(--li-text);}
+  .nav-item.active{color:var(--li-text);border-bottom-color:var(--li-text);}
+  .nav-item svg{width:24px;height:24px;margin-bottom:2px;fill:currentColor;}
+  .nav-item .badge{
+    position:absolute;background:#cb112d;color:#fff;font-size:10px;font-weight:600;
+    border-radius:10px;padding:1px 5px;margin-top:-18px;margin-left:14px;
+  }
+  .me-avatar{width:24px;height:24px;border-radius:50%;margin-bottom:2px;}
+  .nav-divider{width:1px;height:40px;background:var(--li-border);margin:0 4px;}
+
+  /* ---------- Layout ---------- */
+  .main{
+    max-width:1128px;margin:0 auto;padding:24px;
+    display:grid;
+    grid-template-columns:225px 1fr 300px;
+    gap:24px;
+    align-items:start;
+  }
+
+  /* Cards */
+  .card{
+    background:var(--li-card);
+    border:1px solid var(--li-border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+
+  /* ---------- LEFT RAIL ---------- */
+  .profile-card{position:relative;}
+  .cover{
+    height:60px;
+    background:
+      linear-gradient(135deg, #0B0D17 0%, #F248B5 55%, #19B2E5 100%);
+    position:relative;
+  }
+  .cover::after{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(255,255,255,.25), transparent 50%),
+      radial-gradient(ellipse at 80% 60%, rgba(25,178,229,.4), transparent 55%);
+  }
+  .profile-pic{
+    width:72px;height:72px;border-radius:50%;
+    border:2px solid #fff;background:#ddd;
+    position:absolute;left:50%;top:24px;transform:translateX(-50%);
+    overflow:hidden;
+    background:linear-gradient(135deg,#19B2E5,#F248B5);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-size:26px;
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .profile-pic img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .profile-body{
+    padding:44px 12px 12px;text-align:center;
+  }
+  .profile-name{
+    font-size:16px;font-weight:600;color:var(--li-text);
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .verified-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:14px;height:14px;border-radius:50%;background:var(--li-blue);color:#fff;
+    font-size:9px;
+  }
+  .profile-title{
+    font-size:12px;color:var(--li-muted);margin-top:4px;line-height:1.4;
+  }
+  .profile-loc{font-size:12px;color:var(--li-muted-2);margin-top:6px;}
+  .profile-company{
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--li-border);
+    display:flex;align-items:center;gap:8px;justify-content:flex-start;
+    font-size:12px;font-weight:600;
+  }
+  .company-logo{
+    width:20px;height:20px;border-radius:3px;
+    background:var(--not-so-black);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;font-weight:900;font-size:10px;
+  }
+
+  /* Stats card */
+  .stat-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;font-size:12px;color:var(--li-muted);font-weight:600;
+    cursor:pointer;
+  }
+  .stat-row:hover{background:var(--li-hover);}
+  .stat-row .val{color:var(--li-blue);font-weight:600;}
+  .stat-row.has-divider{border-top:1px solid var(--li-border);}
+
+  /* Premium banner */
+  .premium-card{padding:12px;font-size:12px;color:var(--li-muted);}
+  .premium-card .em{
+    display:flex;align-items:center;gap:8px;margin-top:8px;
+    font-weight:600;color:var(--li-text);
+  }
+  .premium-icon{
+    width:16px;height:16px;background:#e7a33e;border-radius:2px;
+    display:inline-block;flex-shrink:0;
+  }
+
+  /* Quick links */
+  .quicklinks{padding:6px 0;}
+  .quicklink{
+    display:flex;align-items:center;gap:10px;padding:8px 12px;
+    font-size:13px;font-weight:600;color:var(--li-text);cursor:pointer;
+  }
+  .quicklink:hover{background:var(--li-hover);}
+  .quicklink svg{width:16px;height:16px;fill:currentColor;color:var(--li-muted);}
+
+  /* ---------- CENTER FEED ---------- */
+  .feed{display:flex;flex-direction:column;gap:8px;}
+
+  /* Sort bar */
+  .sort-bar{
+    display:flex;align-items:center;gap:4px;
+    padding:4px 16px;font-size:12px;color:var(--li-muted);
+  }
+  .sort-bar::before{
+    content:"";flex:1;height:1px;background:var(--li-border);margin-right:8px;
+  }
+  .sort-bar select{
+    border:0;background:transparent;font-weight:600;color:var(--li-text);
+    font-family:inherit;font-size:12px;cursor:pointer;
+  }
+
+  /* POST */
+  .post{position:relative;}
+  .post-header{
+    display:flex;align-items:flex-start;gap:8px;padding:8px 12px 0;
+  }
+  .post-avatar{
+    width:48px;height:48px;border-radius:50%;flex-shrink:0;
+    background:var(--not-so-black);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;font-weight:900;font-size:18px;
+    border:2px solid var(--smart-pink);
+    position:relative;
+    overflow:hidden;
+  }
+  .post-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .post-author{flex:1;min-width:0;}
+  .post-author-name{
+    font-size:14px;font-weight:600;color:var(--li-text);
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .post-author-name .ext{
+    font-size:11px;font-weight:600;color:var(--li-muted-2);margin-left:2px;
+    border:1px solid var(--li-muted-2);border-radius:2px;padding:0 3px;line-height:1.4;
+  }
+  .post-author-name .followers-link{
+    color:var(--li-muted);font-weight:400;margin-left:4px;font-size:13px;
+  }
+  .post-tagline{font-size:12px;color:var(--li-muted);margin-top:1px;line-height:1.4;}
+  .post-meta{
+    font-size:12px;color:var(--li-muted);margin-top:1px;
+    display:flex;align-items:center;gap:4px;
+  }
+  .post-meta .globe{width:12px;height:12px;fill:currentColor;}
+  .post-more{
+    color:var(--li-muted);padding:6px;border-radius:50%;font-size:18px;
+  }
+  .post-more:hover{background:var(--li-hover);color:var(--li-text);}
+  .post-close{
+    color:var(--li-muted);padding:6px;border-radius:50%;font-size:18px;
+  }
+  .post-close:hover{background:var(--li-hover);color:var(--li-text);}
+
+  /* Body */
+  .post-body{
+    padding:6px 12px 0;
+    font-size:14px;line-height:1.2;color:var(--li-text);
+    white-space:normal;
+  }
+  
+  .post-body p{margin:4px 0;}
+  .post-body strong{font-weight:700;}
+  .post-body em{font-style:italic;}
+  .post-body .hook{font-weight:600;}
+  .post-body ul{list-style:none;padding-left:0;margin:4px 0;}
+  .post-body ul li{position:relative;margin:0;line-height:1;padding-left:18px;}
+  .post-body ul li::before{
+    content:"–";position:absolute;left:4px;top:0;color:var(--li-text);
+  }
+  .post-body .section-label{font-weight:700;margin-top:2px;}
+  .post-body .hashtags{color:var(--li-blue);font-weight:500;margin-top:2px;}
+  .see-more{
+    color:var(--li-muted);font-size:14px;cursor:pointer;
+  }
+  .see-more:hover{color:var(--li-blue);text-decoration:underline;}
+
+  /* Image */
+  .post-image{margin-top:10px;background:var(--not-so-black);}
+  .post-image img{width:100%;display:block;}
+  .post-body-image{margin:0 4px;}
+  .post-body-image img{width:100%;display:block;}
+
+  /* Reactions */
+  .post-reactions{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 16px;font-size:12px;color:var(--li-muted);
+  }
+  .reaction-icons{display:flex;align-items:center;}
+  .ric{
+    width:16px;height:16px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    color:#fff;font-size:9px;border:1.5px solid #fff;margin-left:-4px;
+  }
+  .ric:first-child{margin-left:0;}
+  .ric.like{background:#0a66c2;}
+  .ric.celebrate{background:#6dae4f;}
+  .ric.love{background:#df704d;}
+  .ric.insight{background:#f5bb5c;color:#000;}
+  .reaction-text{margin-left:6px;}
+  .reaction-text:hover,.stats-right span:hover{color:var(--li-blue);text-decoration:underline;cursor:pointer;}
+
+  .post-divider{height:1px;background:var(--li-border);margin:0 16px;}
+
+  .post-actions{
+    display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px 6px;
+  }
+  .action-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 6px;border-radius:6px;font-weight:600;font-size:14px;color:var(--li-muted);
+  }
+  .action-btn:hover{background:var(--li-hover);}
+  .action-btn svg{width:20px;height:20px;fill:currentColor;}
+
+  /* ---------- RIGHT RAIL ---------- */
+  .right-card{padding:12px 0;}
+  .right-card h3{
+    font-size:16px;font-weight:600;color:var(--li-text);padding:0 12px 8px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .right-card h3 .info{color:var(--li-muted);font-size:14px;}
+  .news-item{
+    padding:6px 12px;font-size:12px;color:var(--li-muted);cursor:pointer;
+  }
+  .news-item:hover{background:var(--li-hover);}
+  .news-item .title{
+    color:var(--li-text);font-weight:600;font-size:14px;line-height:1.3;
+    display:block;margin-bottom:2px;
+  }
+  .news-item .meta{font-size:12px;color:var(--li-muted-2);}
+  .news-item .meta .dot-sep{margin:0 4px;}
+  .show-more{
+    padding:10px 12px;color:var(--li-muted);font-weight:600;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;gap:4px;
+  }
+  .show-more:hover{background:var(--li-hover);color:var(--li-text);}
+
+  .ad-card{padding:12px;text-align:center;}
+  .ad-label{font-size:11px;color:var(--li-muted-2);margin-bottom:6px;}
+  .ad-card .ad-text{font-size:13px;color:var(--li-muted);margin-bottom:8px;}
+  .ad-visual{
+    height:90px;border-radius:6px;margin-bottom:10px;
+    background:linear-gradient(135deg,#0B0D17,#F248B5 60%,#19B2E5);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:2px;
+    position:relative;overflow:hidden;
+  }
+  .ad-visual::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.3),transparent 60%);
+  }
+  .ad-btn{
+    display:inline-block;padding:6px 16px;border:1px solid var(--li-blue);
+    color:var(--li-blue);font-weight:600;font-size:14px;border-radius:16px;
+  }
+  .ad-btn:hover{background:#eaf4fd;}
+
+  /* Footer */
+  .li-footer{
+    padding:12px;font-size:11px;color:var(--li-muted-2);text-align:center;
+    line-height:1.6;
+  }
+
+  /* Responsive */
+  @media (max-width:1100px){
+    .main{grid-template-columns:225px 1fr;}
+    .right-col{display:none;}
+  }
+  @media (max-width:768px){
+    .main{grid-template-columns:1fr;padding:12px;gap:12px;}
+    .left-col{display:none;}
+    .search{flex:0 0 40px;}
+    .search input{padding-left:36px;width:40px;}
+    .nav-item{min-width:56px;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ TOP NAV ============ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="li-logo">in</div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zM10 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+        <input type="text" placeholder="Search" />
+      </div>
+      <div class="nav-items">
+        <button class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M23 9v2h-2v7a3 3 0 0 1-3 3h-4v-6h-4v6H6a3 3 0 0 1-3-3v-7H1V9l11-7z"/></svg>
+          Home
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M12 7a4 4 0 1 1-4 4 4 4 0 0 1 4-4m9 13v-1a7 7 0 0 0-7-7h-4a7 7 0 0 0-7 7v1z"/></svg>
+          My Network
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M17 6V5a3 3 0 0 0-3-3h-4a3 3 0 0 0-3 3v1H2v4a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V6zM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1H9zm10 12a3 3 0 0 0 3-3v-3a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v3a3 3 0 0 0 3 3z"/></svg>
+          Jobs
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M16 4H8a7 7 0 0 0 0 14h1v4l6.36-4.36A6.96 6.96 0 0 0 23 11a7 7 0 0 0-7-7z"/></svg>
+          Messaging
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M22 19h-8.28a2 2 0 1 1-3.44 0H2v-1l2-1.06V9a8 8 0 1 1 16 0v7.94L22 18zM12 3a6 6 0 0 0-6 6v8h12V9a6 6 0 0 0-6-6z"/></svg>
+          Notifications
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item">
+          <div class="me-avatar" style="background:linear-gradient(135deg,#0a66c2,#19B2E5);"></div>
+          Me ▾
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M3 3h4v4H3zm7 0h4v4h-4zm7 0h4v4h-4zM3 10h4v4H3zm7 0h4v4h-4zm7 0h4v4h-4zM3 17h4v4H3zm7 0h4v4h-4zm7 0h4v4h-4z"/></svg>
+          For Business
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN GRID ============ -->
+  <main class="main">
+
+    <!-- LEFT RAIL -->
+    <aside class="left-col">
+      <div class="card profile-card">
+        <div class="cover"></div>
+        <div class="profile-pic"><img src="SP_Profile.jpg" alt="SP Profilbild"></div>
+        <div class="profile-body">
+          <div class="profile-name">Stefan Panek <span class="verified-badge">✓</span></div>
+          <div class="profile-title">Head of Applications &amp; Systems<br/>bei YSPACE</div>
+          <div class="profile-loc">Nürnberg, Bayern</div>
+          <div class="profile-company">
+            <div class="company-logo">Y</div>
+            <span>YSPACE - We're already there.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <div class="premium-card">
+          Profitieren Sie von durchschnittlich 11-mal mehr Profilansichten mit Premium
+          <div class="em">
+            <span class="premium-icon"></span>
+            Lösen Sie Ihren Premium-Monat ein, kostenlos
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <div class="stat-row">
+          <span>Profilbesucher:innen</span><span class="val">53</span>
+        </div>
+        <div class="stat-row has-divider">
+          <span>Impressions zum Beitrag</span><span class="val">2</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <div class="quicklinks">
+          <div class="quicklink">
+            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Gespeicherte Elemente
+          </div>
+          <div class="quicklink">
+            <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3 0-9 1.5-9 4.5V21h18v-2.5C21 15.5 15 14 12 14z"/></svg>
+            Gruppen
+          </div>
+          <div class="quicklink">
+            <svg viewBox="0 0 24 24"><path d="M3 4h18v3H3zm0 5h18v11H3zm3 3v2h6v-2zm0 4v2h12v-2z"/></svg>
+            Newsletter
+          </div>
+          <div class="quicklink">
+            <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z"/></svg>
+            Events
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER FEED -->
+    <section class="feed">
+
+      <!-- Sort bar -->
+      <div class="sort-bar">
+        Sortieren nach:
+        <select>
+          <option>Relevante Beiträge zuerst</option>
+          <option>Neueste Beiträge zuerst</option>
+        </select>
+      </div>
+
+      <!-- ============ THE YSPACE POST ============ -->
+      <article class="card post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="SP_Profile.jpg" alt="SP Profilbild"></div>
+          <div class="post-author">
+            <div class="post-author-name">
+              YSPACE
+              <span class="ext">in</span>
+              <span class="followers-link">• 3.+</span>
+            </div>
+            <div class="post-tagline">Immersive Transformation Simulations · LOOP</div>
+            <div class="post-meta">
+              12.847 Follower:innen · 1 Tag
+              <svg class="globe" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 17.93A8 8 0 0 1 4.07 13H6v1a2 2 0 0 0 2 2h1v3.93zM18.93 15A8 8 0 0 1 13 19.93V18a2 2 0 0 0-2-2v-1a1 1 0 0 0-1-1H7v-2h1a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.34A8 8 0 0 1 12 4a7.93 7.93 0 0 1 6.93 4H17a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h1v1.34l-1.66 1.66z"/></svg>
+            </div>
+          </div>
+          <button class="post-follow">+ Folgen</button>
+          <button class="post-more">···</button>
+          <button class="post-close">✕</button>
+        </div><br>
+        <div class="post-body-image"><img src="20260604_2000_IMAGE.jpg" alt="YSPACE LOOP — woman in office surrounded by golden motion lines representing transformation in motion"></div>
+        <div class="post-body" id="postBody">
+          <!-- <div class="full" style="display:none;"></div> -->
+            <p class="hook">The fastest shift in a change program often happens the moment people stop hearing about the future—and start <em>experiencing</em> it.
+            <br/>Most change programs don't fail because the strategy is wrong.<br/>They stall because the <strong>experience</strong> is missing.</p>
+            <p class="section-label">BEFORE transformation is "experienced":</p>
+            <ul>
+              <li>Alignment meetings multiply — and clarity still doesn't</li>
+              <li>Ownership stays vague ("someone should…")</li>
+              <li>Decisions drift, and priorities keep changing</li>
+            </ul>
+            <p class="section-label">AFTER teams <em>experience</em> transformation:</p>
+            <ul>
+              <li>Priorities get sharper — fast</li>
+              <li>Responsibility becomes visible and shared</li>
+              <li>Meetings improve because decisions happen in the room</li>
+              <li>People don't just understand the change — they <em>buy into it</em> emotionally</li>
+            </ul>
+            <p>That's what YSPACE's <strong>LOOP</strong> simulations are built for: turning abstract change into a shared, immersive experience teams can respond to immediately — so momentum becomes measurable in <strong>decision speed</strong>, <strong>meeting quality</strong>, and <strong>action clarity</strong>.</p>
+            <p><strong>Quick reflection:</strong> Are you currently living in the "before"… or operating in the "after"?</p>
+            <p>👉 If you're in the "before," comment <strong>"LOOP"</strong> and I'll send a short overview + booking link for a demo.</p>
+            <p class="hashtags">#Transformation #ChangeManagement #YSPACE #LOOP #Leadership #FutureOfWork</p>
+        </div>
+
+        <div class="post-reactions">
+          <div style="display:flex;align-items:center;">
+            <div class="reaction-icons" aria-hidden="true">
+              <span class="ric like">👍</span>
+              <span class="ric celebrate">👏</span>
+              <span class="ric insight">💡</span>
+              <span class="ric love">❤</span>
+            </div>
+            <span class="reaction-text">Anna Müller und 327 andere</span>
+          </div>
+          <div class="stats-right">
+            <span>42 Kommentare</span> · <span>18 Reposts</span>
+          </div>
+        </div>
+
+        <div class="post-divider"></div>
+
+        <div class="post-actions">
+          <button class="action-btn" data-action="like">
+            <svg viewBox="0 0 24 24"><path d="M19.46 11l-3.91-3.91a7 7 0 0 1-1.69-2.74l-.49-1.47A2.76 2.76 0 0 0 10.74 1 2.55 2.55 0 0 0 8.2 3.55v3.66H4.49a2.51 2.51 0 0 0-2.48 2.86l1 7A2.51 2.51 0 0 0 5.49 19h6.65a3 3 0 0 0 1.85-.64l3.92-3.06A4 4 0 0 0 19.46 13z"/></svg>
+            Gefällt mir
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 24 24"><path d="M7 9h10v2H7zm0 4h7v2H7zm5-9a10 10 0 1 0 10 10A10 10 0 0 0 12 4zm0 18a8 8 0 0 1-3.93-1H3.07L4 17.93A8 8 0 1 1 12 22z"/></svg>
+            Kommentieren
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 24 24"><path d="M14 9V5l8 7-8 7v-4H6V9z"/></svg>
+            Reposten
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7z"/></svg>
+            Senden
+          </button>
+        </div>
+      </article>
+
+      <!-- ============ NEXT POST (shared by ICONTEC) ============ -->
+      <article class="card post">
+        <div style="padding:8px 16px;font-size:12px;color:var(--li-muted);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--li-border);">
+          <div style="width:24px;height:24px;border-radius:4px;background:#1a3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;">IC</div>
+          <strong style="color:var(--li-text);">ICONTEC GmbH</strong> hat das geteilt.
+          <span style="margin-left:auto;display:flex;gap:6px;">
+            <button class="post-more">···</button>
+            <button class="post-close">✕</button>
+          </span>
+        </div>
+        <div class="post-header" style="padding-top:8px;">
+          <div class="post-avatar" style="background:#1a3a5c;border-color:#19B2E5;font-family:inherit;font-size:14px;">NB</div>
+          <div class="post-author">
+            <div class="post-author-name">Nils Büchner <span class="followers-link">• 2.</span></div>
+            <div class="post-tagline">Senior Consultant &amp; Geschäftsführer bei ICONTEC GmbH</div>
+            <div class="post-meta">
+              4 Tag(e)
+              <svg class="globe" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/></svg>
+            </div>
+          </div>
+          <button class="post-follow">+ Folgen</button>
+        </div>
+        <div class="post-body" style="padding-bottom:12px;">
+          <p>Innovation zeigt sich nicht nur in neuen Technologien oder Produkten.</p>
+          <p>&nbsp;</p>
+          <p>Oft zeigt sie sich viel früher…<span class="see-more"> mehr</span></p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- RIGHT RAIL -->
+    <aside class="right-col">
+      <div class="card right-card">
+        <h3>LinkedIn News <span class="info">ⓘ</span></h3>
+        <div class="news-item">
+          <span class="title">DAX schließt im Plus</span>
+          <span class="meta">Top-News · 4 Std. <span class="dot-sep">·</span> 1.284 Leser:innen</span>
+        </div>
+        <div class="news-item">
+          <span class="title">KI verändert HR-Strategien</span>
+          <span class="meta">Trending · 8 Std. <span class="dot-sep">·</span> 892 Leser:innen</span>
+        </div>
+        <div class="news-item">
+          <span class="title">Transformation: Tempo entscheidet</span>
+          <span class="meta">Top-News · 1 Tag <span class="dot-sep">·</span> 2.401 Leser:innen</span>
+        </div>
+        <div class="news-item">
+          <span class="title">Mittelstand investiert in Change</span>
+          <span class="meta">Wirtschaft · 1 Tag <span class="dot-sep">·</span> 612 Leser:innen</span>
+        </div>
+        <div class="news-item">
+          <span class="title">Hybrid Work bleibt Norm</span>
+          <span class="meta">Workplace · 2 Tage <span class="dot-sep">·</span> 1.067 Leser:innen</span>
+        </div>
+        <div class="show-more">Mehr anzeigen ▾</div>
+      </div>
+
+      <div class="card right-card ad-card" style="margin-top:8px;">
+        <div class="ad-label">Werbung</div>
+        <div class="ad-visual">YSPACE LOOP</div>
+        <div class="ad-text"><strong>Stefan</strong>, erleben Sie Transformation hautnah.</div>
+        <a href="#" class="ad-btn">Mehr erfahren</a>
+      </div>
+
+      <div class="li-footer">
+        About · Accessibility · Help Center<br/>
+        Privacy &amp; Terms ▾ · Ad Choices<br/>
+        Advertising · Business Services ▾<br/>
+        Get the LinkedIn app · More<br/>
+        <strong style="color:var(--li-blue);">Linked</strong><span style="font-weight:600;">in</span> © 2026
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    // Tiny interactivity: like-button toggle and reaction count
+    document.querySelectorAll('.action-btn[data-action="like"]').forEach(btn=>{
+      let liked=false;
+      const post=btn.closest('.post');
+      const reactionText=post.querySelector('.reaction-text');
+      const baseCount=327;
+      btn.addEventListener('click',()=>{
+        liked=!liked;
+        btn.style.color=liked?'#0a66c2':'';
+        btn.style.fontWeight=liked?'700':'600';
+        reactionText.textContent = liked
+          ? `Sie und ${baseCount+1} andere`
+          : `Anna Müller und ${baseCount} andere`;
+      });
+    });
+
+    // "see more" — toggles full text (we already render full; this just removes the link)
+    document.querySelectorAll('.see-more').forEach(el=>{
+      el.addEventListener('click',()=>el.remove());
+    });
+  </script>
+
+</body>
+</html>
